@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>For My Love ♡</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
+    <!-- dekor lucu background -->
+    <div class="floating-decor decor-1">♡</div>
+    <div class="floating-decor decor-2">✿</div>
+    <div class="floating-decor decor-3">★</div>
+    <div class="floating-decor decor-4">♡</div>
+    <div class="floating-decor decor-5">✦</div>
+
+    <!-- tombol musik -->
+    <button
+      id="musicToggle"
+      class="music-toggle"
+      type="button"
+      onclick="toggleMusic()"
+    >
+      <span class="music-icon">♫</span>
+      <span id="musicText">Di Play dong Eheheh</span>
+    </button>
+
+    <main class="page-shell">
+      <section class="hero">
+        <div class="hero-pill-group">
+          <span class="hero-pill">made with love ANJAAAAAY</span>
+          <span class="hero-pill">Eheheh Lucu kan</span>
+          <span class="hero-pill">Kita doang Nihhh♡</span>
+        </div>
+
+        <h1>Untuk orang yang bisa buat aku jadi lebih baik.....</h1>
+
+        <p class="hero-text">
+          Handyta Yok capai cita-cita itu sama-sama.. aku ga pingin liat kamu
+          sedih lagi.. yok kita belajar sama-sama..Kalau kamu sedih aku juga
+          sedih Loohh.. Harapan ku kita sama-sama berhasil...
+          OKEEEEEEEEEEE??!!!!!!
+        </p>
+      </section>
+
+      <!-- VIDEO SECTION -->
+      <section class="film-section">
+        <div class="film-card">
+          <div class="film-copy">
+            <span class="film-tag">LUCUUUU KANNNN...♡</span>
+            <h2>IHHHH LUCUU KAN POTO POTO MUUU...</h2>
+          </div>
+
+          <div class="film-video-wrap">
+            <video
+              id="memoryVideo"
+              class="memory-video"
+              controls
+              playsinline
+              preload="metadata"
+            >
+              <source
+                src="{{ url_for('static', filename=video_file) }}"
+                type="video/mp4"
+              />
+              Browser kamu tidak mendukung video.
+            </video>
+          </div>
+        </div>
+      </section>
+
+      <section class="gallery-section">
+        <div class="section-head">
+          <h2>Our Memories</h2>
+          <p>Scroll ke bawah, satu per satu, kasihh rate yak...</p>
+        </div>
+
+        <div class="memory-timeline">
+          {% for item in memories %}
+          <article class="memory-card">
+            <div class="memory-topline">
+              <span class="memory-tag">Memory {{ loop.index }}</span>
+            </div>
+
+            <div class="memory-image-wrap">
+              <img
+                src="{{ url_for('static', filename=item.image) }}"
+                alt="{{ item.title }}"
+                class="memory-image"
+              />
+            </div>
+
+            <div class="memory-content">
+              <div class="memory-copy">
+                <h3>{{ item.title }}</h3>
+                <p>{{ item.subtitle }}</p>
+              </div>
+
+              <button class="open-btn" type="button" data-image="{{ url_for('static', filename=item.image) }}"
+                data-title="{{ item.title }}" data-subtitle="{{ item.subtitle }}"
+                onclick="openPreview(this.dataset.image, this.dataset.title, this.dataset.subtitle)">
+                Lihat penuh
+              </button>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="love-note-panel">
+        <p class="note-label">little note</p>
+        <p class="note-text">Makasih Ya..Handyta Berlian Pakpahan ♡</p>
+      </section>
+    </main>
+
+    <!-- modal preview -->
+    <div class="preview-modal" id="previewModal" aria-hidden="true">
+      <div class="preview-backdrop" onclick="closePreview()"></div>
+
+      <div class="preview-dialog">
+        <button class="close-btn" type="button" onclick="closePreview()">
+          ×
+        </button>
+
+        <div class="preview-media-wrap">
+          <img id="previewImage" class="preview-image" src="" alt="" />
+        </div>
+
+        <div class="preview-caption">
+          <h3 id="previewTitle"></h3>
+          <p id="previewSubtitle"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- audio -->
+    <audio id="bgMusic" loop preload="auto">
+      <source
+        src="{{ url_for('static', filename=song_file) }}"
+        type="audio/mpeg"
+      />
+      Browser kamu tidak mendukung audio.
+    </audio>
+
+    <script>
+      const music = document.getElementById("bgMusic");
+      const musicText = document.getElementById("musicText");
+      const musicToggle = document.getElementById("musicToggle");
+      const video = document.getElementById("memoryVideo");
+      let hasTriedAutoplay = false;
+
+      function setMusicButton(isPlaying) {
+        musicToggle.classList.toggle("playing", isPlaying);
+        musicText.textContent = isPlaying ? "Pause our song" : "Play our song";
+      }
+
+      async function toggleMusic() {
+        try {
+          if (music.paused) {
+            if (video && !video.paused) {
+              video.pause();
+            }
+            await music.play();
+            setMusicButton(true);
+          } else {
+            music.pause();
+            setMusicButton(false);
+          }
+        } catch (error) {
+          console.log("Play diblok browser:", error);
+          setMusicButton(false);
+        }
+      }
+
+      async function tryAutoplayOnce() {
+        if (hasTriedAutoplay) return;
+        hasTriedAutoplay = true;
+
+        try {
+          await music.play();
+          setMusicButton(true);
+        } catch (error) {
+          setMusicButton(false);
+        }
+      }
+
+      document.addEventListener("click", tryAutoplayOnce, { once: true });
+
+      if (video) {
+        video.addEventListener("play", function () {
+          if (!music.paused) {
+            music.pause();
+            setMusicButton(false);
+          }
+        });
+      }
+
+      function openPreview(src, title, subtitle) {
+        const modal = document.getElementById("previewModal");
+        const image = document.getElementById("previewImage");
+        const titleEl = document.getElementById("previewTitle");
+        const subtitleEl = document.getElementById("previewSubtitle");
+
+        image.src = src;
+        image.alt = title;
+        titleEl.textContent = title;
+        subtitleEl.textContent = subtitle;
+
+        modal.classList.add("active");
+        modal.setAttribute("aria-hidden", "false");
+        document.body.classList.add("no-scroll");
+      }
+
+      function closePreview() {
+        const modal = document.getElementById("previewModal");
+        modal.classList.remove("active");
+        modal.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("no-scroll");
+      }
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+          closePreview();
+        }
+      });
+    </script>
+  </body>
+</html>
